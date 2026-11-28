@@ -39,7 +39,7 @@ export const RAW_CSV_DATA = [
 // key  : 記録データ側のキー (Supabase の track_key を小文字にしたもの)
 export const MISSION_COURSES = [
   { name: "Go Through Gates", file: "1-1" }, { name: "Drive Backwards", file: "1-2" }, { name: "Defeat Enemies", file: "1-3" }, { name: "Reverse Track", file: "1-4" },
-  { name: "2-1", file: "2-1" }, { name: "Go Through Gates", file: "2-2" }, { name: "Collect Coins", file: "2-3" }, { name: "Complete Lap", file: "2-4" },
-  { name: "Go Through Gates", file: "3-1" }, { name: "Defeat Enemies", file: "3-2" }, { name: "Defend Racer", file: "3-3" }, { name: "Item Mayhem", file: "3-4" },
+  { name: "Do Mini-Turbos", file: "2-1" }, { name: "Go Through Gates", file: "2-2" }, { name: "Collect Coins", file: "2-3" }, { name: "Complete Lap", file: "2-4" },
+  { name: "Go Through Gates", file: "3-1" }, { name: "Item Mayhem", file: "3-2" }, { name: "Defend Racer", file: "3-3" }, { name: "Item Mayhem", file: "3-4" },
   { name: "Collect Coins", file: "4-1" }, { name: "Defeat Enemies", file: "4-2" }, { name: "Defeat Racer", file: "4-3" }, { name: "Purple Coins", file: "4-4" }
 ].map(c => ({ ...c, key: `mission_${c.file}`, mission: true, label: c.file }));

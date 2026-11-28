@@ -18,6 +18,11 @@ export function switchCategory(cat) {
   }
 }
 
+// ミッションのコースはカテゴリ選択に含めず、常に Mission のデータを使う
+function getCourseData(c) {
+  return c.mission ? (state.allCategoryData['Mission'] || {}) : state.globalRankingData;
+}
+
 export function showRankingScreen(c) {
   state.currentSelectedCourse = c;
   state.currentTire = 'without';
@@ -32,7 +37,9 @@ export function showRankingScreen(c) {
   document.getElementById('ranking-course-title').innerText = c.mission ? `${c.label} ${c.name}` : c.name;
 
   const glitchBtn = document.getElementById('glitch-btn');
-  glitchBtn.classList.toggle('hidden', !GLITCH_COURSES.includes(c.name));
+  glitchBtn.classList.toggle('hidden', c.mission || !GLITCH_COURSES.includes(c.name));
+  // ミッションにはカテゴリの切り替えが無いので、ランキング画面のカテゴリボタンを隠す
+  document.querySelector('#ranking-screen .category-btn').classList.toggle('hidden', !!c.mission);
 
   renderRankingList();
   autoOpenHistoryIfCurrentEmpty();
@@ -43,6 +50,7 @@ export function goBackToCups() {
   document.getElementById('ranking-screen').classList.add('hidden');
   document.getElementById('cup-select-screen').classList.remove('hidden');
   state.currentSelectedCourse = null;
+  document.querySelector('#ranking-screen .category-btn').classList.remove('hidden');
   if (state.activeCard) document.body.classList.add('mode-expanded');
 }
 
@@ -97,7 +105,7 @@ export function renderRankingList() {
 
   let data = state.historyVersion > 0
     ? state.historyRows
-    : (state.globalRankingData[key] ? (state.globalRankingData[key][state.currentTire] || []) : []);
+    : (getCourseData(state.currentSelectedCourse)[key] ? (getCourseData(state.currentSelectedCourse)[key][state.currentTire] || []) : []);
   // is_obsolete が TRUE の記録が1件でもあれば、赤字の注意書きを表示する
   updateObsoleteNote(data);
   // 国は players テーブル由来の辞書を優先し、無ければ記録行の値を使う

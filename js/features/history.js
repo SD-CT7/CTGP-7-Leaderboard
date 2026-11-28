@@ -47,7 +47,7 @@ function currentKey() {
 }
 
 function currentEntry() {
-  if (state.currentCategory !== 'General') return null;   // times テーブルは General のみ
+  if (state.currentCategory !== 'General' || state.currentSelectedCourse?.mission) return null;   // times テーブルは General のみ
   const key = currentKey();
   return key ? availability[key] || null : null;
 }
