@@ -25,6 +25,11 @@ export function getRankImageSrc(rank) {
   return `${RANK_IMG_BASE}${rank}${suffix}${RANK_EXT}`;
 }
 
+// 記録データ側のキー (通常コースは "NNN_" を除いたファイル名 / ミッションは course.key)
+export function getCourseKey(course) {
+  return course.key || course.file.substring(4);
+}
+
 export function normalizeTrackFileName(file) {
   return String(file)
     .normalize("NFKC")

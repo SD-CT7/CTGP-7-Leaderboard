@@ -33,3 +33,13 @@ export const RAW_CSV_DATA = [
   { name: "Doge Desert", file: "121_doge_desert" }, { name: "N64 Banshee Boardwalk", file: "122_n64_banshee_boardwalk" }, { name: "N64 DK's Jungle Parkway", file: "123_n64_dk's_jungle_parkway" }, { name: "Miku's Birthday Spectacular 2", file: "124_miku's_birthday_spectacular_2" },
   { name: "N64 Rainbow Road", file: "125_n64_rainbow_road" }, { name: "GBA Rainbow Road", file: "126_gba_rainbow_road" }, { name: "RMX Rainbow Road 1", file: "127_rmx_rainbow_road_1" }, { name: "Rainbow Road Deluxe", file: "128_rainbow_road_deluxe" }
 ];
+
+// ミッションモードのコース (m1〜m4 のカップアイコンで、通常コース一覧の下に表示する)
+// file : 画像ファイル名 (img/trackThumb/1-1.webp など)
+// key  : 記録データ側のキー (Supabase の track_key を小文字にしたもの)
+export const MISSION_COURSES = [
+  { name: "Go Through Gates", file: "1-1" }, { name: "Drive Backwards", file: "1-2" }, { name: "Defeat Enemies", file: "1-3" }, { name: "Reverse Track", file: "1-4" },
+  { name: "2-1", file: "2-1" }, { name: "Go Through Gates", file: "2-2" }, { name: "Collect Coins", file: "2-3" }, { name: "Complete Lap", file: "2-4" },
+  { name: "Go Through Gates", file: "3-1" }, { name: "Defeat Enemies", file: "3-2" }, { name: "Defend Racer", file: "3-3" }, { name: "Item Mayhem", file: "3-4" },
+  { name: "Collect Coins", file: "4-1" }, { name: "Defeat Enemies", file: "4-2" }, { name: "Defeat Racer", file: "4-3" }, { name: "Purple Coins", file: "4-4" }
+].map(c => ({ ...c, key: `mission_${c.file}`, mission: true, label: c.file }));

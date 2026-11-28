@@ -1,6 +1,6 @@
 import { state } from '../state.js';
-import { RAW_CSV_DATA } from '../data/courses.js';
-import { escapeAttr, getRankImageSrc } from '../utils/dom.js';
+import { RAW_CSV_DATA, MISSION_COURSES } from '../data/courses.js';
+import { escapeAttr, getRankImageSrc, getCourseKey } from '../utils/dom.js';
 import { openCategoryPicker } from '../ui/categoryPicker.js';
 import {
   getVideoIcon,
@@ -11,12 +11,13 @@ import {
 export function getPlayerCourseRows(name, catKey) {
   const categoryData = state.allCategoryData[catKey] || {};
 
-  return RAW_CSV_DATA.map(course => {
-    const trackKey = course.file.substring(4);
+  const courses = catKey === 'Mission' ? MISSION_COURSES : RAW_CSV_DATA;
+  return courses.map(course => {
+    const trackKey = getCourseKey(course);
     const trackData = categoryData[trackKey];
     const entry = trackData ? (trackData.without || []).find(e => e.name === name) : null;
     return {
-      trackName: course.name, course,
+      trackName: course.mission ? `${course.label} ${course.name}` : course.name, course,
       rank: entry ? entry.rank : null,
       time: entry ? entry.time : null,
       video: entry ? entry.video : null,

@@ -1,6 +1,6 @@
 // js/features/cupCards.js
 import { state } from '../state.js';
-import { RAW_CSV_DATA } from '../data/courses.js';
+import { RAW_CSV_DATA, MISSION_COURSES } from '../data/courses.js';
 import { COURSES_PER_CUP, ICON_BASE_PATH, SCALE_FACTOR, SIDEBAR_WIDTH } from '../config.js';
 import { getTrackImageSrc, getTrackThumbSrc } from '../utils/dom.js';
 import { showRankingScreen } from './ranking.js';
@@ -116,50 +116,70 @@ export function resetCard() {
   }, 600);
 }
 
+// 4コース1組のカードを作って container に追加する
+function appendCupCard(container, courses, cardId, iconSrc) {
+  const card = document.createElement('div');
+  card.className = 'cup-card';
+  card.id = cardId;
+  card.onclick = () => { if (!card.classList.contains('active')) expandCard(card); };
+
+  const grid = document.createElement('div');
+  grid.className = 'course-grid';
+  courses.forEach(c => {
+    const w = document.createElement('div');
+    w.className = 'course-img-wrapper';
+    w.onclick = (e) => {
+      if (card.classList.contains('active')) {
+        e.stopPropagation();
+        showRankingScreen(c);
+      }
+    };
+    const img = document.createElement('img');
+    img.decoding = 'async';
+    img.alt = '';
+    img.dataset.src = getTrackThumbSrc(c.file);
+    img.dataset.full = getTrackImageSrc(c.file);
+    w.appendChild(img);
+    grid.appendChild(w);
+  });
+
+  const icon = document.createElement('div');
+  icon.className = 'cup-icon-wrapper';
+  const iconImg = document.createElement('img');
+  iconImg.decoding = 'async';
+  iconImg.alt = '';
+  iconImg.dataset.src = iconSrc;
+  icon.appendChild(iconImg);
+  card.append(grid, icon);
+
+  // マウスを乗せた/触れた時点で展開用画像を先読みする
+  const prefetch = () => upgradeCardImages(card);
+  card.addEventListener('pointerenter', prefetch, { once: true });
+  card.addEventListener('touchstart', prefetch, { once: true, passive: true });
+  container.appendChild(card);
+}
+
 export function initCupCards() {
   const container = document.getElementById('cupsContainer');
-  RAW_CSV_DATA.forEach((course, i) => {
-    if (i % COURSES_PER_CUP === 0) {
-      const cupIdx = i / COURSES_PER_CUP;
-      const card = document.createElement('div');
-      card.className = 'cup-card';
-      card.id = `card-${i}`;
-      card.onclick = () => { if (!card.classList.contains('active')) expandCard(card); };
-      
-      const grid = document.createElement('div');
-      grid.className = 'course-grid';
-      RAW_CSV_DATA.slice(i, i + COURSES_PER_CUP).forEach(c => {
-        const w = document.createElement('div');
-        w.className = 'course-img-wrapper';
-        w.onclick = (e) => { 
-          if (card.classList.contains('active')) { 
-            e.stopPropagation(); 
-            showRankingScreen(c); 
-          } 
-        };
-        const img = document.createElement('img');
-        img.decoding = 'async';
-        img.alt = '';
-        img.dataset.src = getTrackThumbSrc(c.file);
-        img.dataset.full = getTrackImageSrc(c.file);
-        w.appendChild(img);
-        grid.appendChild(w);
-      });
-      
-      const icon = document.createElement('div');
-      icon.className = 'cup-icon-wrapper';
-      const iconImg = document.createElement('img');
-      iconImg.decoding = 'async';
-      iconImg.alt = '';
-      iconImg.dataset.src = `${ICON_BASE_PATH}${cupIdx + 9}.webp`;
-      icon.appendChild(iconImg);
-      card.append(grid, icon);
 
-      // マウスを乗せた/触れた時点で展開用画像を先読みする
-      const prefetch = () => upgradeCardImages(card);
-      card.addEventListener('pointerenter', prefetch, { once: true });
-      card.addEventListener('touchstart', prefetch, { once: true, passive: true });
-      container.appendChild(card);
-    }
-  });
+  // 通常コース (カップアイコンは 9.webp から連番)
+  for (let i = 0; i < RAW_CSV_DATA.length; i += COURSES_PER_CUP) {
+    const cupIdx = i / COURSES_PER_CUP;
+    appendCupCard(container, RAW_CSV_DATA.slice(i, i + COURSES_PER_CUP), `card-${i}`, `${ICON_BASE_PATH}${cupIdx + 9}.webp`);
+  }
+
+  // ミッションモードとの仕切り
+  const divider = document.createElement('div');
+  divider.className = 'mission-divider';
+  const dividerImg = document.createElement('img');
+  dividerImg.src = 'img/mission.webp';
+  dividerImg.alt = 'Mission';
+  divider.appendChild(dividerImg);
+  container.appendChild(divider);
+
+  // ミッションモード (カップアイコンは m1〜m4)
+  for (let i = 0; i < MISSION_COURSES.length; i += COURSES_PER_CUP) {
+    const n = i / COURSES_PER_CUP + 1;
+    appendCupCard(container, MISSION_COURSES.slice(i, i + COURSES_PER_CUP), `card-mission-${n}`, `${ICON_BASE_PATH}m${n}.webp`);
+  }
 }

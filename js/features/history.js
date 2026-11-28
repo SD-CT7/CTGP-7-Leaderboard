@@ -5,6 +5,7 @@
 // ranking.js との循環参照を避けるため、再描画は initHistory(rerender) で受け取る。
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
 import { state } from '../state.js';
+import { getCourseKey } from '../utils/dom.js';
 
 // トラックキー(小文字) → { trackName: DB上の正確な名前, versions: [1, 2, ...] }
 let availability = {};
@@ -42,7 +43,7 @@ export async function loadHistoryAvailability() {
 function currentKey() {
   const c = state.currentSelectedCourse;
   if (!c) return null;
-  return (c.file.substring(4) + (state.isGlitch ? '_G' : '')).toLowerCase();
+  return (getCourseKey(c) + (state.isGlitch ? '_G' : '')).toLowerCase();
 }
 
 function currentEntry() {

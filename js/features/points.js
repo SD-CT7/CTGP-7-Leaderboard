@@ -1,4 +1,5 @@
-import { RAW_CSV_DATA } from '../data/courses.js';
+import { RAW_CSV_DATA, MISSION_COURSES } from '../data/courses.js';
+import { getCourseKey } from '../utils/dom.js';
 
 // 1位10点 / 2位4点 / 3位3点 / 4位2点 / 5位1点 / 6位以降0点
 export const POINTS_BY_RANK = [10, 4, 3, 2, 1];
@@ -40,8 +41,9 @@ export function assignCompetitionRanks(entries) {
 export function calculatePlayerPoints(categoryData) {
   const totals = new Map();
 
-  for (const course of RAW_CSV_DATA) {
-    const track = categoryData?.[course.file.substring(4)];
+  // ミッションのキー(mission_*)は他カテゴリのデータには存在しないので、全コースを一括で走査してよい
+  for (const course of [...RAW_CSV_DATA, ...MISSION_COURSES]) {
+    const track = categoryData?.[getCourseKey(course)];
     for (const e of assignCompetitionRanks(track?.without || [])) {
       if (!e.name || e.name === '-') continue;
       totals.set(e.name, (totals.get(e.name) || 0) + pointsForRank(e.calcRank));

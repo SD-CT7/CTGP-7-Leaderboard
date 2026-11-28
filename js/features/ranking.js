@@ -1,6 +1,6 @@
 import { state } from '../state.js';
 import { RAW_CSV_DATA, GLITCH_COURSES } from '../data/courses.js';
-import { escapeAttr } from '../utils/dom.js';
+import { escapeAttr, getCourseKey } from '../utils/dom.js';
 import { FLAG_BASE_URL } from '../config.js';
 import { countryMatchesFilter } from './filter.js';
 import { getVideoIcon, isModalVideoIcon, NO_VIDEO_ICON } from '../ui/videoModal.js';
@@ -29,7 +29,7 @@ export function showRankingScreen(c) {
   document.body.classList.remove('mode-expanded');
   document.getElementById('cup-select-screen').classList.add('hidden');
   document.getElementById('ranking-screen').classList.remove('hidden');
-  document.getElementById('ranking-course-title').innerText = c.name;
+  document.getElementById('ranking-course-title').innerText = c.mission ? `${c.label} ${c.name}` : c.name;
 
   const glitchBtn = document.getElementById('glitch-btn');
   glitchBtn.classList.toggle('hidden', !GLITCH_COURSES.includes(c.name));
@@ -83,7 +83,7 @@ export function renderRankingList() {
   const listEl = document.getElementById('rankingList');
   listEl.innerHTML = '';
 
-  let key = state.currentSelectedCourse.file.substring(4);
+  let key = getCourseKey(state.currentSelectedCourse);
   if (state.isGlitch) key += "_G";
   key = key.toLowerCase();   // General のデータは小文字キー(gcn_mushroom_city_g)で保持している
 
