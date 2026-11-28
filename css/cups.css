@@ -190,3 +190,8 @@ body.mode-expanded .info-container {
   align-items: center;
   gap: 8px;
 }
+
+/* ミッションモードとの仕切り (通常コース一覧とミッションの間) */
+.mission-divider { grid-column: 1 / -1; display: flex; justify-content: center; margin: 15px 0 5px; transition: opacity 0.5s; }
+.mission-divider img { width: 100%; max-width: 700px; height: auto; display: block; filter: drop-shadow(3px 3px 0 rgba(0,0,0,0.6)); }
+body.mode-expanded .mission-divider { opacity: 0; pointer-events: none; }
