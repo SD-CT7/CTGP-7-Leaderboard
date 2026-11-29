@@ -19,7 +19,6 @@ export const state = {
   currentProfileSortMode: 'course',
   countryFilter: { type: 'all', value: null },
   // History(過去バージョン閲覧)。historyVersion: 0 = 現行 / 1以上 = 過去(数字が大きいほど古い)
-  historyOpen: false,
   historyVersion: 0,
   historyStatus: 'idle',   // 'idle' | 'loading' | 'ready' | 'error'
   historyRows: []

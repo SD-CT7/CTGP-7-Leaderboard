@@ -84,3 +84,7 @@
     box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
   }
 }
+
+/* 過去バージョン選択(時計ボタン)。カテゴリ選択の見た目を流用 */
+.history-list { max-height: 80vh; overflow-y: auto; min-width: 220px; }
+.history-list .category-item img { width: 36px; filter: invert(1) drop-shadow(2px 2px 0 rgba(0,0,0,0.5)); }

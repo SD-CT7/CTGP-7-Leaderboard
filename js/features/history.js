@@ -2,6 +2,7 @@
 // 過去バージョン(History)の閲覧。times.version が 0 = 現行、1以上 = 過去(数字が大きいほど古い)。
 // - 過去バージョンがあるコースの一覧は Supabase のビュー track_versions から取得する(courses.js には持たない)
 // - 記録本体はコース×バージョンを選んだ時に初めて取得する(初期ロードを重くしない)
+// - 時計ボタンでカテゴリ選択と同じ形式のオーバーレイを開き、戻りたい時点(Current / Previous N)を選ぶ
 // ranking.js との循環参照を避けるため、再描画は initHistory(rerender) で受け取る。
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
 import { state } from '../state.js';
@@ -106,33 +107,49 @@ export async function selectHistoryVersion(version) {
   rerender();
 }
 
+// ヘッダー下の表示と時計ボタンの状態を更新する。
+// 現行を見ている間はバーを隠し、過去バージョンを見ている間だけ「いま何を見ているか」を出す。
 function renderBar() {
   const bar = document.getElementById('history-bar');
   const btn = document.getElementById('history-btn');
   const entry = currentEntry();
 
   btn.classList.toggle('hidden', !entry);
-  btn.classList.toggle('active', state.historyOpen && !!entry);
+  btn.classList.toggle('active', !!entry && state.historyVersion > 0);
 
-  if (!entry || !state.historyOpen) { bar.classList.add('hidden'); return; }
+  if (!entry || state.historyVersion === 0) { bar.classList.add('hidden'); return; }
+
+  bar.innerHTML =
+    `<div class="history-current">${versionLabel(state.historyVersion)}</div>` +
+    '<div class="history-note">Viewing records from an older version of this course.</div>';
+  bar.classList.remove('hidden');
+}
+
+// ===== バージョン選択オーバーレイ(カテゴリ選択と同じ作り) =====
+const getOverlay = () => document.getElementById('history-overlay');
+
+function closeHistoryPicker() {
+  getOverlay().classList.remove('visible');
+}
+
+function openHistoryPicker() {
+  const entry = currentEntry();
+  if (!entry) return;
 
   const versions = [0, ...entry.versions];
-  bar.innerHTML =
-    '<div class="history-pills">' +
-    versions.map(v =>
-      `<button type="button" class="history-pill ${v === state.historyVersion ? 'selected' : ''}" data-version="${v}">${versionLabel(v)}</button>`
-    ).join('') +
-    '</div>' +
-    (state.historyVersion > 0
-      ? '<div class="history-note">Viewing records from an older version of this course.</div>'
-      : '');
-  bar.classList.remove('hidden');
+  document.getElementById('history-list').innerHTML = versions.map(v =>
+    `<div class="category-item ${v === state.historyVersion ? 'selected' : ''}" data-version="${v}">` +
+    '<img src="img/history.webp" alt="">' +
+    `<span>${versionLabel(v)}</span>` +
+    '</div>'
+  ).join('');
+  getOverlay().classList.add('visible');
 }
 
 // コース・カテゴリ・Glitch が変わった時や画面を開いた時に呼ぶ。現行バージョンに戻して UI を更新する。
 export function resetHistory() {
   requestSeq++;
-  state.historyOpen = false;
+  closeHistoryPicker();
   state.historyVersion = 0;
   state.historyStatus = 'idle';
   state.historyRows = [];
@@ -143,11 +160,10 @@ export function resetHistory() {
 // 空の表を見せる代わりに最新の過去バージョンを自動で開く。
 export function autoOpenHistoryIfCurrentEmpty() {
   const entry = currentEntry();
-  if (!entry || state.historyVersion !== 0 || state.historyOpen) return;
+  if (!entry || state.historyVersion !== 0) return;
   const key = currentKey();
   const cur = state.globalRankingData && state.globalRankingData[key];
   if (cur && (cur[state.currentTire] || []).length > 0) return;
-  state.historyOpen = true;
   selectHistoryVersion(Math.min(...entry.versions));
 }
 
@@ -160,13 +176,18 @@ export function refreshHistoryUI() {
 
 export function initHistory(rerenderFn) {
   rerender = rerenderFn;
-  document.getElementById('history-btn').addEventListener('click', () => {
-    state.historyOpen = !state.historyOpen;
-    if (!state.historyOpen) { selectHistoryVersion(0); return; }
-    renderBar();
-  });
-  document.getElementById('history-bar').addEventListener('click', (e) => {
-    const pill = e.target.closest('.history-pill[data-version]');
-    if (pill) selectHistoryVersion(Number(pill.dataset.version));
+
+  // 時計ボタン → バージョン一覧を開く
+  document.getElementById('history-btn').addEventListener('click', openHistoryPicker);
+
+  // 背景クリックで閉じる / 項目クリックでその時点へ切り替え
+  const overlay = getOverlay();
+  overlay.addEventListener('click', closeHistoryPicker);
+  document.getElementById('history-list').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const item = e.target.closest('.category-item[data-version]');
+    if (!item) return;
+    closeHistoryPicker();
+    selectHistoryVersion(Number(item.dataset.version));
   });
 }

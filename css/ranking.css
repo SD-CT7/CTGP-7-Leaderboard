@@ -110,23 +110,12 @@
   transform: translateY(2px);
 }
 
-/* バージョン選択バー(ヘッダーとランキングの間) */
-.history-bar { max-width: 800px; margin: -10px auto 20px auto; text-align: center; }
-.history-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.history-pill {
-  padding: 6px 18px;
-  background: var(--gray-smooth);
-  border: 3px solid #000; border-radius: 50px;
-  color: #000; font-family: 'Arial Black', sans-serif; font-weight: bold; font-size: 0.95rem;
-  cursor: pointer;
-  box-shadow: 3px 3px 0 rgba(0,0,0,0.5);
-  transition: transform 0.15s, filter 0.15s;
-}
-.history-pill:hover { transform: scale(1.05); filter: brightness(1.1); }
-.history-pill.selected { background: var(--gold-smooth); }
+/* 過去バージョン表示中の案内(ヘッダーとランキングの間) */
+.history-bar { max-width: 800px; margin: -10px auto 20px auto; text-align: center; font-family: Arial, sans-serif; }
+.history-current { display: inline-block; padding: 4px 16px; background: var(--gold-smooth); border: 3px solid #000; border-radius: 50px; color: #000; font-family: 'Arial Black', sans-serif; font-weight: bold; font-size: 0.95rem; box-shadow: 3px 3px 0 rgba(0,0,0,0.5); }
 .obsolete-note { max-width: 800px; margin: -10px auto 20px auto; text-align: center; font-size: 0.9rem; font-weight: bold; color: #ff3b3b; font-family: Arial, sans-serif; }
 .obsolete-note.hidden { display: none; }
-.history-note { margin-top: 10px; font-size: 0.85rem; color: #bbb; font-family: Arial, sans-serif; }
+.history-note { margin-top: 8px; font-size: 0.85rem; color: #bbb; font-family: Arial, sans-serif; }
 
 .ranking-list { display: flex; flex-direction: column; align-items: center; width: 100%; }
 .rank-row { display: flex; width: 100%; max-width: 800px; height: 70px; border: var(--bold-line); background: var(--gray-smooth); box-sizing: border-box; margin-bottom: 10px; cursor: default; color: #000; opacity: 0; transform: translateX(-100vw); transition: transform 0.1s var(--easing-smooth), filter 0.1s; }
