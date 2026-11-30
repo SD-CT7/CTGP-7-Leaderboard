@@ -1,4 +1,3 @@
-
 // js/ui/videoModal.js
 
 export const NO_VIDEO_ICON = 'img/favicon/novideo.webp';
@@ -69,6 +68,28 @@ export function isTwimgUrl(url) {
 export function isDropboxUrl(url) {
   return typeof url === 'string' &&
     url.toLowerCase().includes('dropbox');
+}
+
+// TwitchのVOD URLから動画IDを取得する。
+export function getTwitchVideoId(url) {
+  if (typeof url !== 'string') return null;
+
+  try {
+    const parsed = new URL(url);
+    const hostname = parsed.hostname.toLowerCase();
+
+    if (
+      hostname !== 'twitch.tv' &&
+      !hostname.endsWith('.twitch.tv') &&
+      hostname !== 'twitch.com' &&
+      !hostname.endsWith('.twitch.com')
+    ) return null;
+
+    const match = parsed.pathname.match(/^\/videos\/(\d+)/i);
+    return match ? match[1] : null;
+  } catch (e) {
+    return null;
+  }
 }
 
 // モーダルで扱うアイコンかどうかを判定する。
@@ -157,21 +178,34 @@ export function openVideoModal(url) {
     return;
   }
 
-  // Twitch
-  // 現在はモーダル埋め込みではなく別タブで開く。
-  let hostname = '';
+  // Twitch VOD：公式埋め込みプレイヤーをモーダル内に表示
+  const twitchVideoId = getTwitchVideoId(url);
 
-  try {
-    hostname = new URL(url).hostname.toLowerCase();
-  } catch (e) {}
+  if (twitchVideoId) {
+    // Twitchは埋め込み元ドメインをparentで指定する必要がある。
+    // hostnameのみを使い、https:// やパスは含めない。
+    const parentDomain = window.location.hostname;
 
-  if (
-    hostname === 'twitch.tv' ||
-    hostname.endsWith('.twitch.tv') ||
-    hostname === 'twitch.com' ||
-    hostname.endsWith('.twitch.com')
-  ) {
-    window.open(url, '_blank');
+    if (!parentDomain) {
+      window.open(url, '_blank');
+      return;
+    }
+
+    const twitchParams = new URLSearchParams({
+      video: twitchVideoId,
+      parent: parentDomain,
+      autoplay: 'false'
+    });
+
+    youtubeFrame.src =
+      `https://player.twitch.tv/?${twitchParams.toString()}`;
+
+    youtubeFrame.title = 'Twitch video player';
+    youtubeFrame.allow = 'autoplay; fullscreen';
+    youtubeFrame.allowFullscreen = true;
+    youtubeFrame.style.display = 'block';
+
+    videoModal.classList.add('visible');
     return;
   }
 
