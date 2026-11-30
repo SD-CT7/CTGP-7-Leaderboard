@@ -9,6 +9,7 @@ export function getVideoIcon(url) {
   if (l.includes('twitter') || l.includes('x.com') || l.includes('twimg')) return 'img/favicon/x.webp';
   if (l.includes('d.kuku.lu')) return 'img/favicon/filenow.webp';
   if (l.includes('discord')) return 'img/favicon/discord.webp';
+  if (l.includes('dropbox')) return 'img/favicon/dropbox.webp';
   return 'NO_VIDEO_ICON';
 }
 
@@ -18,11 +19,17 @@ export function isTwimgUrl(url) {
   return typeof url === 'string' && url.toLowerCase().includes('twimg');
 }
 
+// Dropbox の直リンク(www.dropbox.com / dl.dropboxusercontent.com)はモーダルで再生する。
+export function isDropboxUrl(url) {
+  return typeof url === 'string' && url.toLowerCase().includes('dropbox');
+}
+
 // url を渡すと twimg も判定できる(アイコンが同じ x.webp でも、ツイートURLと区別するため)
 export function isModalVideoIcon(iconSrc, url) {
   return iconSrc.includes('youtube.webp') ||
          iconSrc.includes('discord.webp') ||
          iconSrc.includes('filenow.webp') ||
+         iconSrc.includes('dropbox.webp') ||
          isTwimgUrl(url);
 }
 
@@ -32,6 +39,8 @@ export function openVideoModal(url) {
   const modalVideo = document.getElementById('modal-video');
   const videoModal = document.getElementById('video-modal');
 
+  // 前回のフォールバック用ハンドラを外してから初期化する(src="" で error が発火するため)
+  modalVideo.onerror = null; modalImage.onerror = null;
   youtubeFrame.style.display = 'none'; youtubeFrame.src = "";
   modalImage.style.display = 'none'; modalImage.src = "";
   modalVideo.style.display = 'none'; modalVideo.src = "";
@@ -54,6 +63,32 @@ export function openVideoModal(url) {
     } else {
       youtubeFrame.src = url;
       youtubeFrame.style.display = 'block';
+    }
+    videoModal.classList.add('visible');
+    return;
+  }
+
+  // Dropbox: 拡張子が無い直リンクもあるため、まず <video> で試し、
+  // 再生できなければ <img>、それも駄目なら別タブで開く。
+  if (isDropboxUrl(url)) {
+    const openInTab = () => {
+      modalImage.onerror = null;
+      closeVideoModal();
+      window.open(url, '_blank');
+    };
+    const showImage = () => {
+      modalVideo.onerror = null;
+      modalVideo.pause(); modalVideo.removeAttribute('src'); modalVideo.style.display = 'none';
+      modalImage.onerror = openInTab;
+      modalImage.src = url;
+      modalImage.style.display = 'block';
+    };
+    if (/\.(jpe?g|png|gif|webp)(\?|#|$)/i.test(url)) {
+      showImage();
+    } else {
+      modalVideo.onerror = showImage;
+      modalVideo.src = url;
+      modalVideo.style.display = 'block';
     }
     videoModal.classList.add('visible');
     return;
@@ -101,8 +136,10 @@ export function closeVideoModal() {
   videoModal.classList.remove('visible'); 
   setTimeout(() => { 
     document.getElementById('youtube-frame').src = ""; 
-    document.getElementById('modal-image').src = "";
+    const mi = document.getElementById('modal-image');
+    mi.onerror = null; mi.src = "";
     const mv = document.getElementById('modal-video');
+    mv.onerror = null;   // src="" の error でフォールバックが走らないように
     mv.pause(); mv.src = "";
   }, 300); 
 }
