@@ -40,6 +40,7 @@ export function getVideoIcon(url) {
 
   if (hostname === 'd.kuku.lu') return 'img/favicon/filenow.webp';
 
+  
   if (
     hostname === 'discord.com' ||
     hostname.endsWith('.discord.com') ||
@@ -47,8 +48,14 @@ export function getVideoIcon(url) {
     hostname.endsWith('.discordapp.com')
   ) return 'img/favicon/discord.webp';
 
+  if (
+    hostname === 'twitch.tv' ||
+    hostname.endsWith('.twitch.tv') ||
+    hostname === 'twitch.com' ||
+    hostname.endsWith('.twitch.com')
+  ) return 'img/favicon/twitch.webp';
+
   return NO_VIDEO_ICON;
-}
 
 // twimg(pbs.twimg.com / video.twimg.com)の直リンクはモーダルで再生する。
 // x.com / twitter.com のツイートURLは従来どおり別タブで開く。
