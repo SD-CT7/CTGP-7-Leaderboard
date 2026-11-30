@@ -3,16 +3,49 @@
 export const NO_VIDEO_ICON = 'img/favicon/novideo.webp';
 
 
+
 export function getVideoIcon(url) {
   if (!url || url === '-') return NO_VIDEO_ICON;
 
-  const l = url.toLowerCase();
+  let hostname;
 
-  if (l.includes('youtube') || l.includes('youtu.be') || l.includes('archive')) return 'img/favicon/youtube.webp';
-  if (l.includes('dropbox')) return 'img/favicon/dropbox.webp';
-  if (l.includes('twitter') || l.includes('x.com') || l.includes('twimg')) return 'img/favicon/x.webp';
-  if (l.includes('d.kuku.lu')) return 'img/favicon/filenow.webp';
-  if (l.includes('discord')) return 'img/favicon/discord.webp';
+  try {
+    hostname = new URL(url).hostname.toLowerCase();
+  } catch (e) {
+    return NO_VIDEO_ICON;
+  }
+
+  if (
+    hostname === 'youtube.com' ||
+    hostname.endsWith('.youtube.com') ||
+    hostname === 'youtu.be' ||
+    hostname === 'archive.org' ||
+    hostname.endsWith('.archive.org')
+  ) return 'img/favicon/youtube.webp';
+
+  if (
+    hostname === 'dropbox.com' ||
+    hostname.endsWith('.dropbox.com') ||
+    hostname === 'dropboxusercontent.com' ||
+    hostname.endsWith('.dropboxusercontent.com')
+  ) return 'img/favicon/dropbox.webp';
+
+  if (
+    hostname === 'x.com' ||
+    hostname.endsWith('.x.com') ||
+    hostname === 'twitter.com' ||
+    hostname.endsWith('.twitter.com') ||
+    hostname.endsWith('.twimg.com')
+  ) return 'img/favicon/x.webp';
+
+  if (hostname === 'd.kuku.lu') return 'img/favicon/filenow.webp';
+
+  if (
+    hostname === 'discord.com' ||
+    hostname.endsWith('.discord.com') ||
+    hostname === 'discordapp.com' ||
+    hostname.endsWith('.discordapp.com')
+  ) return 'img/favicon/discord.webp';
 
   return NO_VIDEO_ICON;
 }
