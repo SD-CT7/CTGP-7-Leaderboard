@@ -2,8 +2,6 @@
 
 export const NO_VIDEO_ICON = 'img/favicon/novideo.webp';
 
-
-
 export function getVideoIcon(url) {
   if (!url || url === '-') return NO_VIDEO_ICON;
 
