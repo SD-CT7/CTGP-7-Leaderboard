@@ -1,3 +1,4 @@
+
 // js/ui/videoModal.js
 
 export const NO_VIDEO_ICON = 'img/favicon/novideo.webp';
@@ -36,9 +37,10 @@ export function getVideoIcon(url) {
     hostname.endsWith('.twimg.com')
   ) return 'img/favicon/x.webp';
 
-  if (hostname === 'd.kuku.lu') return 'img/favicon/filenow.webp';
+  if (hostname === 'd.kuku.lu') {
+    return 'img/favicon/filenow.webp';
+  }
 
-  
   if (
     hostname === 'discord.com' ||
     hostname.endsWith('.discord.com') ||
@@ -59,15 +61,17 @@ export function getVideoIcon(url) {
 // twimg(pbs.twimg.com / video.twimg.com)の直リンクはモーダルで再生する。
 // x.com / twitter.com のツイートURLは従来どおり別タブで開く。
 export function isTwimgUrl(url) {
-  return typeof url === 'string' && url.toLowerCase().includes('twimg');
+  return typeof url === 'string' &&
+    url.toLowerCase().includes('twimg');
 }
 
-// Dropbox の直リンク(www.dropbox.com / dl.dropboxusercontent.com)はモーダルで再生する。
+// Dropbox の直リンクを判定する。
 export function isDropboxUrl(url) {
-  return typeof url === 'string' && url.toLowerCase().includes('dropbox');
+  return typeof url === 'string' &&
+    url.toLowerCase().includes('dropbox');
 }
 
-// url を渡すと twimg も判定できる(アイコンが同じ x.webp でも、ツイートURLと区別するため)
+// モーダルで扱うアイコンかどうかを判定する。
 export function isModalVideoIcon(iconSrc, url) {
   return iconSrc.includes('youtube.webp') ||
          iconSrc.includes('discord.webp') ||
@@ -83,12 +87,20 @@ export function openVideoModal(url) {
   const modalVideo = document.getElementById('modal-video');
   const videoModal = document.getElementById('video-modal');
 
-  // 前回のフォールバック用ハンドラを外してから初期化する(src="" で error が発火するため)
-  modalVideo.onerror = null; modalImage.onerror = null;
-  youtubeFrame.style.display = 'none'; youtubeFrame.src = "";
-  modalImage.style.display = 'none'; modalImage.src = "";
-  modalVideo.style.display = 'none'; modalVideo.src = "";
+  // 前回のフォールバック用ハンドラを解除
+  modalVideo.onerror = null;
+  modalImage.onerror = null;
 
+  youtubeFrame.style.display = 'none';
+  youtubeFrame.src = "";
+
+  modalImage.style.display = 'none';
+  modalImage.src = "";
+
+  modalVideo.style.display = 'none';
+  modalVideo.src = "";
+
+  // Archive
   if (url.toLowerCase().includes('archive')) {
     modalVideo.src = url;
     modalVideo.style.display = 'block';
@@ -96,11 +108,12 @@ export function openVideoModal(url) {
     return;
   }
 
-  // twimg: 画像(pbs.twimg.com/media/...)は <img>、動画は <iframe> で再生する。
-  // <video> に直接設定すると MEDIA_ERR_SRC_NOT_SUPPORTED(4) になるため、
-  // 既存の YouTube 用 iframe(#youtube-frame)に動画URLをそのまま設定する。
+  // twimg
   if (isTwimgUrl(url)) {
-    const isImage = /\.(jpe?g|png|gif|webp)(\?|$)/i.test(url) || /[?&]format=(jpe?g|png|gif|webp)/i.test(url);
+    const isImage =
+      /\.(jpe?g|png|gif|webp)(\?|$)/i.test(url) ||
+      /[?&]format=(jpe?g|png|gif|webp)/i.test(url);
+
     if (isImage) {
       modalImage.src = url;
       modalImage.style.display = 'block';
@@ -108,25 +121,30 @@ export function openVideoModal(url) {
       youtubeFrame.src = url;
       youtubeFrame.style.display = 'block';
     }
+
     videoModal.classList.add('visible');
     return;
   }
 
-  // Dropbox: 拡張子が無い直リンクもあるため、まず <video> で試し、
-  // 再生できなければ <img>、それも駄目なら別タブで開く。
+  // Dropbox
   if (isDropboxUrl(url)) {
     const openInTab = () => {
       modalImage.onerror = null;
       closeVideoModal();
       window.open(url, '_blank');
     };
+
     const showImage = () => {
       modalVideo.onerror = null;
-      modalVideo.pause(); modalVideo.removeAttribute('src'); modalVideo.style.display = 'none';
+      modalVideo.pause();
+      modalVideo.removeAttribute('src');
+      modalVideo.style.display = 'none';
+
       modalImage.onerror = openInTab;
       modalImage.src = url;
       modalImage.style.display = 'block';
     };
+
     if (/\.(jpe?g|png|gif|webp)(\?|#|$)/i.test(url)) {
       showImage();
     } else {
@@ -134,30 +152,61 @@ export function openVideoModal(url) {
       modalVideo.src = url;
       modalVideo.style.display = 'block';
     }
+
     videoModal.classList.add('visible');
     return;
   }
 
-  let vid = null;
+  // Twitch
+  // 現在はモーダル埋め込みではなく別タブで開く。
+  let hostname = '';
+
   try {
-    const u = new URL(url);
-    if (u.hostname === 'youtu.be') vid = u.pathname.slice(1);
-    else if (u.hostname.includes('youtube')) {
-      vid = u.searchParams.get('v');
-      if (!vid) {
-        const shortsMatch = u.pathname.match(/\/shorts\/([a-zA-Z0-9_-]+)/);
-        if (shortsMatch) vid = shortsMatch[1];
-      }
-    }
-  } catch(e){}
-  
-  if (vid) { 
-    youtubeFrame.src = `https://www.youtube.com/embed/${vid}?autoplay=1`; 
-    youtubeFrame.style.display = 'block';
-    videoModal.classList.add('visible'); 
+    hostname = new URL(url).hostname.toLowerCase();
+  } catch (e) {}
+
+  if (
+    hostname === 'twitch.tv' ||
+    hostname.endsWith('.twitch.tv') ||
+    hostname === 'twitch.com' ||
+    hostname.endsWith('.twitch.com')
+  ) {
+    window.open(url, '_blank');
     return;
   }
 
+  // YouTube
+  let vid = null;
+
+  try {
+    const u = new URL(url);
+
+    if (u.hostname === 'youtu.be') {
+      vid = u.pathname.slice(1);
+    } else if (u.hostname.includes('youtube')) {
+      vid = u.searchParams.get('v');
+
+      if (!vid) {
+        const shortsMatch =
+          u.pathname.match(/\/shorts\/([a-zA-Z0-9_-]+)/);
+
+        if (shortsMatch) {
+          vid = shortsMatch[1];
+        }
+      }
+    }
+  } catch (e) {}
+
+  if (vid) {
+    youtubeFrame.src =
+      `https://www.youtube.com/embed/${vid}?autoplay=1`;
+
+    youtubeFrame.style.display = 'block';
+    videoModal.classList.add('visible');
+    return;
+  }
+
+  // 直接動画URL
   if (url.match(/\.(mp4|webm|mov|mkv)(\?.*)?$/i)) {
     modalVideo.src = url;
     modalVideo.style.display = 'block';
@@ -165,32 +214,61 @@ export function openVideoModal(url) {
     return;
   }
 
-  if (url.includes('cdn.discordapp.com') || url.match(/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i)) {
+  // Discord画像・一般画像
+  if (
+    url.includes('cdn.discordapp.com') ||
+    url.match(/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i)
+  ) {
     modalImage.src = url;
     modalImage.style.display = 'block';
     videoModal.classList.add('visible');
     return;
   }
 
+  // その他は別タブ
   window.open(url, '_blank');
 }
 
-export function closeVideoModal() { 
-  const videoModal = document.getElementById('video-modal');
-  videoModal.classList.remove('visible'); 
-  setTimeout(() => { 
-    document.getElementById('youtube-frame').src = ""; 
-    const mi = document.getElementById('modal-image');
-    mi.onerror = null; mi.src = "";
-    const mv = document.getElementById('modal-video');
-    mv.onerror = null;   // src="" の error でフォールバックが走らないように
-    mv.pause(); mv.src = "";
-  }, 300); 
+export function closeVideoModal() {
+  const videoModal =
+    document.getElementById('video-modal');
+
+  videoModal.classList.remove('visible');
+
+  setTimeout(() => {
+    document.getElementById('youtube-frame').src = "";
+
+    const mi =
+      document.getElementById('modal-image');
+
+    mi.onerror = null;
+    mi.src = "";
+
+    const mv =
+      document.getElementById('modal-video');
+
+    mv.onerror = null;
+    mv.pause();
+    mv.src = "";
+  }, 300);
 }
 
 export function initVideoModalEvents() {
-  const videoModal = document.getElementById('video-modal');
-  videoModal.addEventListener('click', closeVideoModal);
-  videoModal.querySelector('.modal-content').addEventListener('click', (e) => e.stopPropagation());
-  videoModal.querySelector('.close-modal-btn').addEventListener('click', closeVideoModal);
+  const videoModal =
+    document.getElementById('video-modal');
+
+  videoModal.addEventListener(
+    'click',
+    closeVideoModal
+  );
+
+  videoModal
+    .querySelector('.modal-content')
+    .addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+  videoModal
+    .querySelector('.close-modal-btn')
+    .addEventListener('click', closeVideoModal);
 }
