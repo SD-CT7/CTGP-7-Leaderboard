@@ -54,6 +54,7 @@ export function getVideoIcon(url) {
   ) return 'img/favicon/twitch.webp';
 
   return NO_VIDEO_ICON;
+}
 
 // twimg(pbs.twimg.com / video.twimg.com)の直リンクはモーダルで再生する。
 // x.com / twitter.com のツイートURLは従来どおり別タブで開く。
@@ -72,6 +73,7 @@ export function isModalVideoIcon(iconSrc, url) {
          iconSrc.includes('discord.webp') ||
          iconSrc.includes('filenow.webp') ||
          iconSrc.includes('dropbox.webp') ||
+         iconSrc.includes('twitch.webp') ||
          isTwimgUrl(url);
 }
 
