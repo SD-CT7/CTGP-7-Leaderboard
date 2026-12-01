@@ -7,6 +7,7 @@ import {
   isModalVideoIcon,
   NO_VIDEO_ICON
 } from '../ui/videoModal.js';
+import { needsFullUrl } from '../data/videoUrl.js';
 
 export function getPlayerCourseRows(name, catKey) {
   const categoryData = state.allCategoryData[catKey] || {};
@@ -20,6 +21,7 @@ export function getPlayerCourseRows(name, catKey) {
       rank: entry ? entry.rank : null,
       time: entry ? entry.time : null,
       video: entry ? entry.video : null,
+      dbTrack: entry ? entry.trackName : null,   // 動画URL取得用(DB上のコース名)
     };
   });
 }
@@ -52,9 +54,11 @@ export function renderPlayerProfileRecords() {
       const iconSrc = getVideoIcon(r.video);
       const isModalTarget = isModalVideoIcon(iconSrc, r.video);
       const safeHref = escapeAttr(String(r.video));
-      timeHtml = `<a href="${safeHref}" target="_blank" rel="noopener" class="time-link">${r.time}</a>`;
+      const lazyAttr = (r.dbTrack && needsFullUrl(r.video))
+        ? ` data-vtrack="${escapeAttr(r.dbTrack)}" data-vplayer="${escapeAttr(state.currentProfileName)}"` : '';
+      timeHtml = `<a href="${safeHref}" target="_blank" rel="noopener" class="time-link"${lazyAttr}>${r.time}</a>`;
       iconHtml = isModalTarget 
-        ? `<div class="video-icon" data-video-url="${safeHref}" style="cursor:pointer"><img src="${iconSrc}" onerror="this.src='${NO_VIDEO_ICON}'"></div>`
+        ? `<div class="video-icon" data-video-url="${safeHref}"${lazyAttr} style="cursor:pointer"><img src="${iconSrc}" onerror="this.src='${NO_VIDEO_ICON}'"></div>`
         : `<a href="${safeHref}" target="_blank" rel="noopener"><img src="${iconSrc}" onerror="this.src='img/favicon/novideo.webp'"></a>`;
     }
 

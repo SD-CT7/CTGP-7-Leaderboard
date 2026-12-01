@@ -7,6 +7,7 @@ import { getVideoIcon, isModalVideoIcon, NO_VIDEO_ICON } from '../ui/videoModal.
 import { getRankImageSrc } from '../utils/dom.js';
 import { openCategoryPicker } from '../ui/categoryPicker.js';
 import { initHistory, resetHistory, autoOpenHistoryIfCurrentEmpty } from './history.js';
+import { needsFullUrl } from '../data/videoUrl.js';
 
 export function switchCategory(cat) {
   if (state.allCategoryData[cat]) {
@@ -135,7 +136,10 @@ export function renderRankingList() {
       flagHtml = `<img src="${countryCode === 'scotland' ? 'img/flag/scotland.webp' : `${FLAG_BASE_URL}${countryCode}.svg`}" onerror="this.style.visibility='hidden'">`;
     }
     const nameHtml = d.name !== '---' ? `<a href="/player/${encodeURIComponent(d.name)}" class="name-link" data-player="${escapeAttr(d.name)}">${d.name}</a>` : d.name;
-    const timeHtml = hasVid ? `<a href="${escapeAttr(d.video)}" target="_blank" class="time-link">${d.time}</a>` : d.time;
+    // 署名なしの Discord リンクは、クリック時に最新の URL を取得する(main.js / videoUrl.js)
+    const lazyAttr = (hasVid && d.trackName && needsFullUrl(d.video))
+      ? ` data-vtrack="${escapeAttr(d.trackName)}" data-vplayer="${escapeAttr(d.name)}"` : '';
+    const timeHtml = hasVid ? `<a href="${escapeAttr(d.video)}" target="_blank" class="time-link"${lazyAttr}>${d.time}</a>` : d.time;
     let rankContent;
     if (d.rank <= 8) {
       rankContent = `<img src="${getRankImageSrc(d.rank)}" onerror="this.style.display='none';this.parentElement.innerText='${d.rank}'">`;
@@ -146,7 +150,7 @@ export function renderRankingList() {
 
     const iconHtml = hasVid
       ? (isModalTarget
-        ? `<div class="video-icon" data-video-url="${escapeAttr(d.video)}" style="cursor:pointer"><img src="${iconSrc}"></div>`
+        ? `<div class="video-icon" data-video-url="${escapeAttr(d.video)}"${lazyAttr} style="cursor:pointer"><img src="${iconSrc}"></div>`
         : `<a href="${escapeAttr(d.video)}" target="_blank"><img src="${iconSrc}"></a>`)
       : `<div class="no-link"><img src="${NO_VIDEO_ICON}"></div>`;
     row.innerHTML = `<div class="section col-rank">${rankContent}</div><div class="section col-name">${nameHtml}</div><div class="section col-time">${timeHtml}</div><div class="section col-icon">${iconHtml}</div><div class="section col-flag">${flagHtml}</div>`;
