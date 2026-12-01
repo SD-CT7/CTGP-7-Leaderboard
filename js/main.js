@@ -8,6 +8,7 @@ import { initPlayerProfileEvents, closePlayerProfile, openPlayerProfile, checkIn
 import { initRankingEvents, switchCategory, renderRankingList, showRankingScreen } from './features/ranking.js';
 import { initCupCards, resetCard } from './features/cupCards.js';
 import { initVideoModalEvents, openVideoModal } from './ui/videoModal.js';
+import { openVideoFromElement, openLinkFromElement } from './data/videoUrl.js';
 import { initCategoryPicker } from './ui/categoryPicker.js';
 
 // 後方互換性のため window に公開 (既存の loader.js 等の呼び出しに対応)
@@ -39,13 +40,17 @@ function initGlobalEvents() {
     const nameLink = e.target.closest('.name-link[data-player]');
     if (nameLink) { e.preventDefault(); openPlayerProfile(nameLink.dataset.player, nameLink); return; }
     const videoIcon = e.target.closest('.video-icon[data-video-url]');
-    if (videoIcon) { openVideoModal(videoIcon.dataset.videoUrl); return; }
+    if (videoIcon) { openVideoFromElement(videoIcon, openVideoModal); return; }
+    const timeLink = e.target.closest('.time-link[data-vtrack]');
+    if (timeLink) { e.preventDefault(); openLinkFromElement(timeLink); return; }
   });
 
   // 動的イベント委譲: プレイヤープロフィールの記録一覧
   document.getElementById('ppRecordList').addEventListener('click', (e) => {
     const videoIcon = e.target.closest('.video-icon[data-video-url]');
-    if (videoIcon) { openVideoModal(videoIcon.dataset.videoUrl); return; }
+    if (videoIcon) { openVideoFromElement(videoIcon, openVideoModal); return; }
+    const timeLink = e.target.closest('.time-link[data-vtrack]');
+    if (timeLink) { e.preventDefault(); openLinkFromElement(timeLink); return; }
   });
 
   // 動的イベント委譲: プレイヤーリーダーボード
