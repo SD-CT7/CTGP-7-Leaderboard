@@ -132,7 +132,7 @@ export async function startLoadingProcess() {
   const supabasePromise = (async () => {
     try {
       const rows = await fetchAllRows(
-        'times?select=track_name,rank,player,time,video,is_obsolete&category=eq.General&version=eq.0&order=track_name,rank,player'
+        'times_list?select=track_name,rank,player,time,video,is_obsolete&category=eq.General&version=eq.0&order=track_name,rank,player'
       );
 
       const generalData = {};
@@ -145,7 +145,8 @@ export async function startLoadingProcess() {
           rank: row.rank,
           name: row.player,
           time: row.time || '-',
-          video: row.video || '-',
+          video: row.video || '-',   // Discord は署名なし。開く時に videoUrl.js で最新を取得する
+          trackName: row.track_name,   // 動画URL取得用(DB上の正確な名前)
           channel: '-',
           country: '-',
           isObsolete: row.is_obsolete === true,
