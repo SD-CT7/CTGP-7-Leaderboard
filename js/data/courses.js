@@ -32,7 +32,8 @@ export const RAW_CSV_DATA = [
   { name: "Dark Sanctuary", file: "117_dark_sanctuary" }, { name: "Hell Pyramid", file: "118_hell_pyramid" }, { name: "GCN Mushroom City", file: "119_gcn_mushroom_city" }, { name: "Dark Star Castle", file: "120_dark_star_castle" },
   { name: "Doge Desert", file: "121_doge_desert" }, { name: "N64 Banshee Boardwalk", file: "122_n64_banshee_boardwalk" }, { name: "N64 DK's Jungle Parkway", file: "123_n64_dk's_jungle_parkway" }, { name: "Miku's Birthday Spectacular 2", file: "124_miku's_birthday_spectacular_2" },
   { name: "N64 Rainbow Road", file: "125_n64_rainbow_road" }, { name: "GBA Rainbow Road", file: "126_gba_rainbow_road" }, { name: "RMX Rainbow Road 1", file: "127_rmx_rainbow_road_1" }, { name: "Rainbow Road Deluxe", file: "128_rainbow_road_deluxe" },
-  { name: "SNES Mario Circuit 1", file: "129_snes_mario_circuit_1" }, { name: "Archipelago Avenue", file: "130_archipelago_avenue" }, { name: "DS Mario Circuit", file: "131_ds_mario_circuit" }, { name: "Melody Sanctum", file: "132_melody_sanctum" }
+  { name: "SNES Mario Circuit 1", file: "129_snes_mario_circuit_1" }, { name: "Archipelago Avenue", file: "130_archipelago_avenue" }, { name: "DS Mario Circuit", file: "131_ds_mario_circuit" }, { name: "Melody Sanctum", file: "132_melody_sanctum" },
+  { name: "SNES Donut Plains 1", file: "133_snes_donut_plains_1" }, { name: "Evergreen Crossing", file: "134_evergreen_crossing" }, { name: "DS Dokan Course", file: "135_ds_dokan_course" }, { name: "Space Road", file: "136_space_road" }
 ];
 
 // ミッションモードのコース (m1〜m4 のカップアイコンで、通常コース一覧の下に表示する)
