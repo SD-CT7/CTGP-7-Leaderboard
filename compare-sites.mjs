@@ -1,12 +1,12 @@
 // compare-sites.mjs
-// 変更前(Netlify)と変更後(GitHub Pages)を同じ条件で比較する。
+// 変更前・変更後のNetlifyサイトを同じ条件で比較する。
 // 実行: node compare-sites.mjs
 // 必要: npm i -D playwright && npx playwright install chromium
 //
 // 環境変数:
 //   BEFORE_URL=... 変更前URL
 //   AFTER_URL=... 変更後URL
-//   RUNS=5         各サイト・各通信条件の計測回数
+//   RUNS=6         各サイト・各通信条件の計測回数（RUN 1は集計から除外）
 //   OUT=./results  出力先
 
 import fs from 'node:fs';
@@ -15,8 +15,8 @@ import os from 'node:os';
 import { chromium } from 'playwright';
 
 const BEFORE_URL = process.env.BEFORE_URL || 'https://ctgp-7-leaderboard.netlify.app/';
-const AFTER_URL = process.env.AFTER_URL || 'https://sd-ct7.github.io/CTGP-7-Leaderboard/';
-const RUNS = Math.max(1, Number(process.env.RUNS || 5));
+const AFTER_URL = process.env.AFTER_URL || 'https://ctgp-7-leaderboard-newer.netlify.app/';
+const RUNS = Math.max(2, Number(process.env.RUNS || 6));
 const OUT = path.resolve(process.env.OUT || './results');
 const TIMEOUT = Number(process.env.TIMEOUT_MS || 90000);
 const VIEWPORT = process.env.VIEWPORT || '1280x800';
@@ -34,12 +34,12 @@ const NETWORKS = {
 const sites = [
   {
     key: 'before',
-    label: '変更前(Netlify)',
+    label: '変更前(Netlify・旧版)',
     url: BEFORE_URL
   },
   {
     key: 'after',
-    label: '変更後(GitHub Pages)',
+    label: '変更後(Netlify・新版)',
     url: AFTER_URL
   }
 ];
@@ -367,13 +367,13 @@ function summarize(results) {
 
     before: median(
       results
-        .filter(r => r.site === 'before')
+        .filter(r => r.site === 'before' && r.run > 1)
         .map(r => get(r, key))
     ),
 
     after: median(
       results
-        .filter(r => r.site === 'after')
+        .filter(r => r.site === 'after' && r.run > 1)
         .map(r => get(r, key))
     )
   }));
@@ -388,6 +388,7 @@ function formatTxt(meta, results) {
     `変更後: ${meta.afterUrl}`,
 
     `RUNS: ${meta.runs}`,
+    `集計対象: RUN 2〜${meta.runs}（RUN 1はウォームアップ扱いで集計から除外）`,
     `Chromium: ${meta.chromium}`,
     `Node: ${meta.node}`,
     `環境: ${meta.host}`,
@@ -395,7 +396,9 @@ function formatTxt(meta, results) {
 
     '',
 
-    '※ 各値は同一条件・各サイトの中央値。時間の単位はms。',
+    '※ 各値はRUN 2以降の同一条件・各サイトの中央値。時間の単位はms。',
+    '※ RUN 1はウォームアップ扱いで中央値の計算から除外しています。',
+    '※ RUN 1の生データはJSONおよび下記の各RUN詳細に残しています。',
     '※ network idleは通信が一定時間静かになった時点です。',
     '※ アプリ固有のローディング終了時刻ではありません。',
 
@@ -445,7 +448,7 @@ function formatTxt(meta, results) {
 
       for (const r of siteRuns) {
         lines.push(
-          `  RUN ${r.run}: requests=${r.requestCount}, bytes=${r.requestBytes}, failed=${r.failedRequests}`
+          `  RUN ${r.run}${r.run === 1 ? ' (集計対象外・ウォームアップ)' : ''}: requests=${r.requestCount}, bytes=${r.requestBytes}, failed=${r.failedRequests}`
         );
 
         for (const [cat, v] of Object.entries(r.byCategory)) {
@@ -487,6 +490,8 @@ const meta = {
   afterUrl: AFTER_URL,
 
   runs: RUNS,
+  excludedRuns: [1],
+  summaryRuns: Array.from({ length: RUNS - 1 }, (_, i) => i + 2),
   networks: Object.keys(NETWORKS),
 
   chromium: browser.version(),
