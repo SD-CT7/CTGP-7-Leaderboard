@@ -44,7 +44,9 @@ export function getVideoIcon(url) {
     hostname === 'discord.com' ||
     hostname.endsWith('.discord.com') ||
     hostname === 'discordapp.com' ||
-    hostname.endsWith('.discordapp.com')
+    hostname.endsWith('.discordapp.com') ||
+    hostname === 'discordapp.net' ||          // media.discordapp.net
+    hostname.endsWith('.discordapp.net')
   ) return 'img/favicon/discord.webp';
 
   if (
@@ -251,6 +253,7 @@ export function openVideoModal(url) {
   // Discord画像・一般画像
   if (
     url.includes('cdn.discordapp.com') ||
+    url.includes('media.discordapp.net') ||
     url.match(/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i)
   ) {
     modalImage.src = url;
