@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K8KRHMR2FT"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-K8KRHMR2FT');
+  </script>
+
+  <!-- 100% privacy-first analytics -->
+  <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Time Trial Leaderboard for CTGP-7. Check the latest world records and rankings">
+  <title>CTGP-7 TT Leaderboard</title>
+
+  <!-- 本番(Netlify)は "/"、確認用の GitHub Pages(サブパス配信)は "/CTGP-7-Leaderboard/" を基準にする -->
+  <script>document.write('<base href="' + (location.hostname.endsWith('github.io') ? '/CTGP-7-Leaderboard/' : '/') + '">');</script>
+
+  <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="any" onerror="this.onerror=null;this.href='https://raw.githubusercontent.com/SD-CT7/CTGP-7-Leaderboard/main/favicon.ico'">
+  <link rel="icon" href="./favicon.png" type="image/png" sizes="256x256" onerror="this.onerror=null;this.href='https://raw.githubusercontent.com/SD-CT7/CTGP-7-Leaderboard/main/favicon.png'">
+  <meta property="og:title" content="CTGP-7 TT Leaderboard">
+  <meta property="og:description" content="Time Trial Leaderboard for CTGP-7. Check the latest world records and rankings">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ctgp-7-leaderboard.netlify.app/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/SD-CT7/CTGP-7-Leaderboard/main/favicon.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="256">
+  <meta property="og:image:height" content="256">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/SD-CT7/CTGP-7-Leaderboard/main/favicon.png">
+  <link rel="canonical" href="https://ctgp-7-leaderboard.netlify.app/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "CTGP-7 TT Leaderboard",
+    "alternateName": [
+      "CTGP7 Leaderboard",
+      "CT7 TT Leaderboard",
+      "CTGP-7 リーダーボード",
+      "CTGP-7 ランキング",
+      "CTGP-7 タイムアタック",
+      "CTGP-7 カスタムトラック"
+    ],
+    "url": "https://ctgp-7-leaderboard.netlify.app/",
+    "description": "Time Trial Leaderboard for CTGP-7. Check the latest world records and rankings",
+    "keywords": "CTGP-7, CTGP7, CT7, Mario Kart 7, Time Trial, TT, TA, world records, ランキング, カスタムトラック, タイムアタック, リーダーボード",
+    "inLanguage": ["en", "ja"]
+  }
+  </script>
+  <meta name="google-site-verification" content="PtHCcC0MvOGzZiMDQwL14gEuNdEO_nUdO_RQ9Enl7cI">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/loading.css">
+  <link rel="stylesheet" href="./css/cups.css">
+  <link rel="stylesheet" href="./css/ranking.css">
+  <link rel="stylesheet" href="./css/panels.css">
+  <link rel="stylesheet" href="./css/modals.css">
+  <link rel="stylesheet" href="./css/category.css">
+  <link rel="stylesheet" href="./css/mobile.css">
+
+  <link rel="modulepreload" href="./js/main.js">
+  <link rel="modulepreload" href="./js/data/loader.js">
+  <link rel="modulepreload" href="./js/features/cupCards.js">
+  <link rel="modulepreload" href="./js/features/filter.js">
+  <link rel="modulepreload" href="./js/features/leaderboard.js">
+  <link rel="modulepreload" href="./js/features/playerProfile.js">
+  <link rel="modulepreload" href="./js/features/ranking.js">
+  <link rel="modulepreload" href="./js/state.js">
+  <link rel="modulepreload" href="./js/ui/categoryPicker.js">
+  <link rel="modulepreload" href="./js/ui/videoModal.js">
+  <link rel="modulepreload" href="./js/config.js">
+  <link rel="modulepreload" href="./js/data/courses.js">
+  <link rel="modulepreload" href="./js/data/regions.js">
+  <link rel="modulepreload" href="./js/features/points.js">
+  <link rel="modulepreload" href="./js/features/history.js">
+  <link rel="modulepreload" href="./js/utils/dom.js">
+</head>
+
+<body>
+  <div id="loading-screen">
+    <div class="loading-text">Now Loading...</div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <div id="data-status" style="display:none">Initializing...</div>
+
+  <div id="video-modal">
+    <div class="modal-content">
+      <div class="close-modal-btn">×</div>
+      <iframe id="youtube-frame" src="" style="display:none;"></iframe>
+      <img id="modal-image" src="" style="display:none;">
+      <video id="modal-video" controls style="display:none; width:100%; height:100%; outline:none;"></video>
+    </div>
+  </div>
+
+  <!-- 全画面共通(ランキング画面表示中でもプロフィール等を閉じられるよう #cup-select-screen の外に置く) -->
+  <div id="overlay"></div>
+  <div class="close-btn">×</div>
+
+  <div id="cup-select-screen" class="screen">
+    <h1>CTGP-7 Time Trials Leaderboard</h1>
+
+    <div class="leaderboard-btn" id="leaderboard-btn">
+      <img src="img/person.webp" alt="Players" onerror="this.style.display='none'">
+    </div>
+
+    <div id="leaderboard-panel" class="expand-panel hidden">
+      <div class="lb-header">
+        <div class="earth-btn">
+          <img src="img/earth.webp" onerror="this.style.display='none'">
+        </div>
+        <h2>Player Leaderboard</h2>
+      </div>
+
+      <div class="category-btn panel-category-btn">
+        <img src="img/category.svg" alt="Categories">
+      </div>
+
+      <div class="lb-body">
+        <div class="ranking-list" id="playerRankingList"></div>
+      </div>
+    </div>
+
+    <div class="cups-container" id="cupsContainer"></div>
+
+    <div class="info-container">
+      <fieldset>
+        <legend>Credits</legend>
+        <div class="info-content info-grid">
+
+          <a href="https://www.youtube.com/@Pierre__" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Pierre</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Created the category icons</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@04kayd3n" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Kayden</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>A huge help in recovering deleted video proofs</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@anpanmanmk7" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Anpanman</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Provided track images</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Flotenchea</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Provided valuable advice and support as a staff member</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Boneking</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Provided track images</small>
+            </div>
+          </a>
+        </div>
+      <a href="https://www.youtube.com/@sddazo-ctgp-7" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>SD</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Developed the website and CTGP-7 TT Bot</small>
+            </div>
+          </a>
+<a href="https://www.youtube.com/@sddazo-ctgp-7" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>SD</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Developed the website and CTGP-7 TT Bot</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@Pierre__" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Pierre</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Created the category icons</small>
+            </div>
+          </a>
+<a href="https://www.youtube.com/@sddazo-ctgp-7" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>SD</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Developed the website and CTGP-7 TT Bot</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@Pierre__" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Pierre</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Created the category icons</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@04kayd3n" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Kayden</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>A huge help in recovering deleted video proofs</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@anpanmanmk7" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Anpanman</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Provided track images</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Flotenchea</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Provided valuable advice and support as a staff member</small>
+            </div>
+          </a>
+<a href="https://www.youtube.com/@sddazo-ctgp-7" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>SD</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Developed the website and CTGP-7 TT Bot</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@Pierre__" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Pierre</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Created the category icons</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@04kayd3n" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Kayden</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>A huge help in recovering deleted video proofs</small>
+            </div>
+          </a>
+<a href="https://www.youtube.com/@sddazo-ctgp-7" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>SD</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Developed the website and CTGP-7 TT Bot</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@Pierre__" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Pierre</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Created the category icons</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@04kayd3n" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Kayden</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>A huge help in recovering deleted video proofs</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@anpanmanmk7" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Anpanman</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Provided track images</small>
+            </div>
+          </a>
+<a href="https://www.youtube.com/@sddazo-ctgp-7" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>SD</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Developed the website and CTGP-7 TT Bot</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@Pierre__" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Pierre</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Created the category icons</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@04kayd3n" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Kayden</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>A huge help in recovering deleted video proofs</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/@anpanmanmk7" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Anpanman</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Provided track images</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Flotenchea</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Provided valuable advice and support as a staff member</small>
+            </div>
+          </a>
+
+          <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="info-item">
+            <div class="info-details">
+              <div class="info-name">
+                <span>Boneking</span>
+                <img src="img/favicon/youtube.webp" alt="" class="info-icon">
+              </div>
+              <small>Provided track images</small>
+            </div>
+          </a>
+        </fieldset>
+
+      <fieldset>
+        <legend>Other links</legend>
+        <div class="info-content info-grid">
+          <a href="https://docs.google.com/spreadsheets/d/1I8z7cbKY2tpw2BvKi1hA3KPifSOOlkR6ji3NvbdE1a0" target="_blank" rel="noopener noreferrer" class="info-item">
+            <img src="img/favicon/excel.webp" alt="" class="info-icon">
+            <div class="info-details">
+              <span>Top5s</span>
+              <small>Check out Top5s, BKFs, and Mission Records</small>
+            </div>
+          </a>
+
+          <a href="https://docs.google.com/spreadsheets/d/1aqhIBbpPZBoziX9KXVK7c4JL9Zir7OLp0uWcgjoFn90" target="_blank" rel="noopener noreferrer" class="info-item">
+            <img src="img/favicon/excel.webp" alt="" class="info-icon">
+            <div class="info-details">
+              <span>Chart</span>
+              <small>View all records here</small>
+            </div>
+          </a>
+
+          <a href="https://docs.google.com/spreadsheets/d/1t-iFEK_NHvX9LVMvH1_hjLXI_47ti9H-4awDXuEpUm8" target="_blank" rel="noopener noreferrer" class="info-item">
+            <img src="img/favicon/excel.webp" alt="" class="info-icon">
+            <div class="info-details">
+              <span>Players</span>
+              <small>View details for all players</small>
+            </div>
+          </a>
+
+          <a href="https://docs.google.com/spreadsheets/d/1QjXcoUro_7TL57pLBXGtkZhcFxhog0nZ5dpfGhJmL2k" target="_blank" rel="noopener noreferrer" class="info-item">
+            <img src="img/favicon/excel.webp" alt="" class="info-icon">
+            <div class="info-details">
+              <span>Player Scores</span>
+              <small>View player scores leaderboard for all Top5 holders</small>
+            </div>
+
+          <a href="https://discord.com/invite/sC6MurnUuj" target="_blank" rel="noopener noreferrer" class="info-item">
+            <img src="img/favicon/discord.webp" alt="" class="info-icon">
+            <div class="info-details">
+              <span>Discord</span>
+              <small>Feel free to join us</small>
+            </div>
+          </a>
+            
+          </a>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <div id="ranking-screen" class="screen hidden">
+    <div class="ranking-header">
+      <button class="back-btn">← Back</button>
+
+      <div class="mode-toggle-container">
+        <!-- タイヤ切替(Any / Monster)は一時的に無効化中。復活させる場合はコメントを外す。
+        <div class="mode-toggle">
+          <div class="toggle-option selected" id="opt-without" data-tooltip="Any tires">
+            <img src="img/kart/tire/normal.webp" id="opt-without-img">
+          </div>
+          <div class="toggle-option" id="opt-dekatire" data-tooltip="Monster tires only">
+            <img src="img/kart/tire/redmonster.webp" id="opt-dekatire-img">
+          </div>
+        </div>
+        -->
+
+        <div class="category-btn">
+          <img src="img/category.svg" alt="Categories">
+        </div>
+
+        <div class="earth-btn">
+          <img src="img/earth.webp" onerror="this.style.display='none'">
+        </div>
+
+        <div id="history-btn" class="history-btn hidden" data-tooltip="History (older course versions)">
+          <img src="img/history.webp" alt="History" onerror="this.style.display='none'">
+        </div>
+
+        <div id="glitch-btn" class="glitch-btn hidden" data-tooltip="Glitch Category">G</div>
+      </div>
+
+      <h2 id="ranking-course-title" class="course-title">Course Name</h2>
+    </div>
+
+    <div id="history-bar" class="history-bar hidden"></div>
+    <div id="obsolete-note" class="obsolete-note hidden">This record is no longer reproducible.</div>
+
+    <div class="ranking-list" id="rankingList"></div>
+  </div>
+
+  <!-- カテゴリ選択(ランキング・プレイヤープロフィール・プレイヤーランキング共通) -->
+  <div id="category-overlay" class="category-overlay">
+    <div class="category-list">
+      <div class="category-item" data-cat="General">
+        <img src="img/category/general.webp"> General
+      </div>
+      <div class="category-item" data-cat="Flap">
+        <img src="img/category/flap.webp"> Flap
+      </div>
+      <div class="category-item" data-cat="Shroomless">
+        <img src="img/category/shroomless.webp"> Shroomless
+      </div>
+    </div>
+  </div>
+
+  <!-- 過去バージョン選択(時計ボタン。カテゴリ選択と同じ見た目) -->
+  <div id="history-overlay" class="category-overlay">
+    <div id="history-list" class="category-list history-list"></div>
+  </div>
+
+  <div id="country-filter-overlay" class="country-filter-overlay">
+    <div class="country-filter-box">
+      <div class="cf-header">
+        <span class="cf-back-btn" id="cf-back-btn">← Back</span>
+        <h3 id="cf-title">Filter by Region</h3>
+        <div class="cf-close-btn">×</div>
+      </div>
+      <div class="cf-list" id="cf-list"></div>
+    </div>
+  </div>
+
+  <div id="player-profile-panel" class="expand-panel hidden">
+    <div class="lb-header">
+      <h2 id="pp-name">Player</h2>
+    </div>
+
+    <div class="category-btn panel-category-btn">
+      <img src="img/category.svg" alt="Categories">
+    </div>
+
+    <div class="sort-toggle-container">
+      <div class="sort-toggle" id="pp-sort-toggle">
+        <div class="sort-toggle-option selected" data-sort="course">Course</div>
+        <div class="sort-toggle-option" data-sort="rank">Rank</div>
+      </div>
+    </div>
+
+    <div class="lb-body">
+      <div class="ranking-list" id="ppRecordList"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
