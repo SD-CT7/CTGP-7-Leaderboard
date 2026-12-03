@@ -1,4 +1,4 @@
-import { RANK_EXT, RANK_IMG_BASE } from '../config.js';
+import { RANK_EXT, RANK_IMG_BASE, FLAG_BASE_URL } from '../config.js';
 
 export function escapeAttr(s) {
   return String(s)
@@ -47,4 +47,12 @@ export function getTrackImageSrc(file) {
 // カード一覧で使う小サイズ画像 (optimize_images.py で 480px に縮小したもの)
 export function getTrackThumbSrc(file) {
   return `img/trackThumb/${normalizeTrackFileName(file)}.webp`;
+}
+
+// 国旗の <img> を返す (国が未設定なら空文字)。ranking.js と同じ画像・フォールバックを使う
+export function getFlagHtml(country, cls = '') {
+  if (!country || country === '-') return '';
+  const code = String(country).toLowerCase();
+  const src = code === 'scotland' ? 'img/flag/scotland.webp' : `${FLAG_BASE_URL}${encodeURIComponent(code)}.svg`;
+  return `<img${cls ? ` class="${cls}"` : ''} src="${src}" alt="" onerror="this.style.visibility='hidden'">`;
 }
