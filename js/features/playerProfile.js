@@ -1,5 +1,5 @@
 import { state } from '../state.js';
-import { RAW_CSV_DATA } from '../data/courses.js';
+import { RAW_CSV_DATA, MISSION_COURSES } from '../data/courses.js';
 import { escapeAttr, getRankImageSrc, getCourseKey, getFlagHtml } from '../utils/dom.js';
 import { openCategoryPicker } from '../ui/categoryPicker.js';
 import {
@@ -8,13 +8,11 @@ import {
   NO_VIDEO_ICON
 } from '../ui/videoModal.js';
 import { needsFullUrl } from '../data/videoUrl.js';
-import { MISSION_POINT_COURSES } from './points.js';
 
 export function getPlayerCourseRows(name, catKey) {
   const categoryData = state.allCategoryData[catKey] || {};
 
-  // Mission は 1-1〜1-4 のみ(プレイヤーランキングのポイント対象と同じ)
-  const courses = catKey === 'Mission' ? MISSION_POINT_COURSES : RAW_CSV_DATA;
+  const courses = catKey === 'Mission' ? MISSION_COURSES : RAW_CSV_DATA;
 
   return courses.map(course => {
     const trackKey = getCourseKey(course);

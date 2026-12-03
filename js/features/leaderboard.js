@@ -1,14 +1,15 @@
 import { state } from '../state.js';
 import { countryMatchesFilter, openCountryFilterMenu } from './filter.js';
 import { escapeAttr, getRankImageSrc, getFlagHtml } from '../utils/dom.js';
-import { calculatePlayerPoints, MISSION_POINT_COURSES } from './points.js';
+import { calculatePlayerPoints } from './points.js';
+import { MISSION_COURSES } from '../data/courses.js';
 import { openCategoryPicker } from '../ui/categoryPicker.js';
 
 export function renderPlayerLeaderboard() {
   const listEl = document.getElementById('playerRankingList');
   listEl.innerHTML = '';
   // ポイントはカテゴリ内の全コースの順位から計算する(順位は国フィルター適用前の全体順位)
-  const courses = state.leaderboardCategory === 'Mission' ? MISSION_POINT_COURSES : undefined;
+  const courses = state.leaderboardCategory === 'Mission' ? MISSION_COURSES : undefined;
   const players = calculatePlayerPoints(state.allCategoryData[state.leaderboardCategory], courses);
   const filteredData = players.filter(p => countryMatchesFilter(state.globalPlayerCountryMap[p.name]));
 

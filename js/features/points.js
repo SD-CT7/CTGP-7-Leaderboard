@@ -1,4 +1,4 @@
-import { RAW_CSV_DATA, MISSION_COURSES } from '../data/courses.js';
+import { RAW_CSV_DATA } from '../data/courses.js';
 import { getCourseKey } from '../utils/dom.js';
 
 // 1位10点 / 2位4点 / 3位3点 / 4位2点 / 5位1点 / 6位以降0点
@@ -38,9 +38,6 @@ export function assignCompetitionRanks(entries) {
 
 // categoryData(= state.allCategoryData[key])から全コースの合計ポイントを計算する。
 // 戻り値は順位付き・ポイント降順の [{ rank, name, points }]。0ポイントのプレイヤーは含めない。
-// Mission カテゴリのポイント対象は 1-1〜1-4 のみ(MISSION_COURSES の先頭4コース)
-export const MISSION_POINT_COURSES = MISSION_COURSES.filter(c => /^1-[1-4]$/.test(c.file));
-
 // courses: ポイント計算の対象コース(省略時は通常コース全部)
 export function calculatePlayerPoints(categoryData, courses = RAW_CSV_DATA) {
   const totals = new Map();
