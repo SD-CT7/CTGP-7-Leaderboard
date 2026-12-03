@@ -25,7 +25,7 @@ function initGlobalEvents() {
   window.addEventListener('open-country-filter', openCountryFilterMenu);
   
   window.addEventListener('jump-to-course', (e) => {
-    switchCategory(e.detail.cat);
+    if (!e.detail.course.mission) switchCategory(e.detail.cat);
     setTimeout(() => showRankingScreen(e.detail.course), 50);
   });
 
