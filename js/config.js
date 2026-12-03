@@ -21,7 +21,8 @@ export const STATIC_ICONS = [
   "img/favicon/excel.webp",
   "img/category/general.webp",
   "img/category/shroomless.webp",
-  "img/category/flap.webp"
+  "img/category/flap.webp",
+  "img/category/mission.webp"
 ];
 
 for (let rank = 1; rank <= 8; rank++) {
