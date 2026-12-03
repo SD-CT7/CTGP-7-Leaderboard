@@ -1,14 +1,15 @@
 import { state } from '../state.js';
 import { countryMatchesFilter, openCountryFilterMenu } from './filter.js';
-import { escapeAttr, getRankImageSrc } from '../utils/dom.js';
-import { calculatePlayerPoints } from './points.js';
+import { escapeAttr, getRankImageSrc, getFlagHtml } from '../utils/dom.js';
+import { calculatePlayerPoints, MISSION_POINT_COURSES } from './points.js';
 import { openCategoryPicker } from '../ui/categoryPicker.js';
 
 export function renderPlayerLeaderboard() {
   const listEl = document.getElementById('playerRankingList');
   listEl.innerHTML = '';
   // ポイントはカテゴリ内の全コースの順位から計算する(順位は国フィルター適用前の全体順位)
-  const players = calculatePlayerPoints(state.allCategoryData[state.leaderboardCategory]);
+  const courses = state.leaderboardCategory === 'Mission' ? MISSION_POINT_COURSES : undefined;
+  const players = calculatePlayerPoints(state.allCategoryData[state.leaderboardCategory], courses);
   const filteredData = players.filter(p => countryMatchesFilter(state.globalPlayerCountryMap[p.name]));
 
   if (filteredData.length === 0) {
@@ -33,6 +34,7 @@ export function renderPlayerLeaderboard() {
     row.innerHTML = `
       <div class="pr-rank">${rankContent}</div>
       <div class="pr-name"><a href="/player/${encodeURIComponent(p.name)}" class="name-link" data-player="${escapeAttr(p.name)}">${p.name}</a></div>
+      <div class="pr-flag">${getFlagHtml(state.globalPlayerCountryMap[p.name])}</div>
       <div class="pr-points">${p.points} pt</div>
     `;
     listEl.appendChild(row);
@@ -80,5 +82,5 @@ export function closeLeaderboard() {
 export function initLeaderboardEvents() {
   document.getElementById('leaderboard-btn').addEventListener('click', openLeaderboard);
   document.querySelector('#leaderboard-panel .earth-btn').addEventListener('click', openCountryFilterMenu);
-  document.querySelector('#leaderboard-panel .panel-category-btn').addEventListener('click', () => openCategoryPicker(state.leaderboardCategory, switchLeaderboardCategory));
+  document.querySelector('#leaderboard-panel .panel-category-btn').addEventListener('click', () => openCategoryPicker(state.leaderboardCategory, switchLeaderboardCategory, { includeMission: true }));
 }

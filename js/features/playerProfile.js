@@ -1,6 +1,6 @@
 import { state } from '../state.js';
 import { RAW_CSV_DATA } from '../data/courses.js';
-import { escapeAttr, getRankImageSrc, getCourseKey } from '../utils/dom.js';
+import { escapeAttr, getRankImageSrc, getCourseKey, getFlagHtml } from '../utils/dom.js';
 import { openCategoryPicker } from '../ui/categoryPicker.js';
 import {
   getVideoIcon,
@@ -101,6 +101,7 @@ if (state.leaderboardActive) {
   const channelUrl = state.globalPlayerChannelMap[name];
   const ppNameEl = document.getElementById('pp-name');
   ppNameEl.innerHTML = channelUrl ? `<a href="${channelUrl.replace(/\"/g, '&quot;')}" target="_blank" rel="noopener" class="name-link">${name}</a>` : name;
+  ppNameEl.innerHTML += getFlagHtml(state.globalPlayerCountryMap[name], 'pp-flag');
   
   document.querySelectorAll('.sort-toggle-option').forEach(el => el.classList.toggle('selected', el.dataset.sort === 'course'));
 
