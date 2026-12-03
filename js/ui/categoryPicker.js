@@ -9,9 +9,13 @@ function close() {
 }
 
 // current: 現在のカテゴリ(ハイライト用) / callback: 選択されたカテゴリ名を受け取る関数
-export function openCategoryPicker(current, callback) {
+// options.includeMission: true のときだけ Mission を選択肢に出す(プレイヤーランキング専用)
+export function openCategoryPicker(current, callback, { includeMission = false } = {}) {
   onSelect = callback;
   const overlay = getOverlay();
+  overlay.querySelectorAll('.category-item[data-mission-only]').forEach(item => {
+    item.style.display = includeMission ? '' : 'none';
+  });
   overlay.querySelectorAll('.category-item[data-cat]').forEach(item => {
     item.classList.toggle('selected', item.dataset.cat === current);
   });
