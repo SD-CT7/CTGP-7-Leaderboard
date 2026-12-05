@@ -7,6 +7,7 @@ export const state = {
   activeCard: null,
   currentSelectedCourse: null,
   placeholderEl: null,
+  cupScrollY: 0,           // カード画面のスクロール位置(ランキングから戻った時に復元)
   cardRects: new Map(),
   currentCategory: 'General',
   leaderboardCategory: 'General',
