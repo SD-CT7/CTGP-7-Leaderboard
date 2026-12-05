@@ -25,6 +25,13 @@ function getCourseData(c) {
 }
 
 export function showRankingScreen(c) {
+  // カード画面のスクロール位置を記憶する(非表示にするとページが短くなり位置が失われるため)。
+  // すでにカード画面が隠れている場合(ランキング表示中に別コースへ飛ぶ場合)は上書きしない。
+  const cupScreen = document.getElementById('cup-select-screen');
+  if (!cupScreen.classList.contains('hidden')) {
+    state.cupScrollY = window.scrollY;
+  }
+
   state.currentSelectedCourse = c;
   state.currentTire = 'without';
   state.isGlitch = false;
@@ -52,6 +59,8 @@ export function goBackToCups() {
   document.getElementById('cup-select-screen').classList.remove('hidden');
   state.currentSelectedCourse = null;
   document.querySelector('#ranking-screen .category-btn').classList.remove('hidden');
+  // 記憶しておいたスクロール位置を復元する(展開カードの位置計算もこの位置が前提)
+  window.scrollTo(0, state.cupScrollY || 0);
   if (state.activeCard) document.body.classList.add('mode-expanded');
 }
 
